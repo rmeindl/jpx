@@ -1,0 +1,6 @@
+name = "jpx-verification"
+version = "0.1.0"
+defaultTargets = ["JPX"]
+
+[[lean_lib]]
+name = "JPX"

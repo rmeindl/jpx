@@ -31,6 +31,8 @@ For building the JPX library, you have to check out the `master` branch from Git
     $ ./gradlew jar
     
 
+The [verification audit](verification/README.md#run) provides Lean proofs, Java probes, and instructions for checking known discrepancies on Windows and Linux, including WSL2.
+
 ## Examples
 
 ### Creating a new GPX object with 3 track-points

@@ -1,0 +1,39 @@
+import org.gradle.api.tasks.JavaExec
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
+gradle.projectsEvaluated {
+    def jpx = gradle.rootProject.findProject(':jpx')
+    if (jpx == null) {
+        return
+    }
+    def verification = jpx.rootProject.file('verification')
+    def testTask = jpx.tasks.named('test')
+    def probeClasses = jpx.layout.buildDirectory.dir('verification/classes')
+    def main = jpx.sourceSets.main
+    def compileProbes = jpx.tasks.register('compileVerificationProbes', JavaCompile) {
+        source jpx.fileTree(verification) { include '*.java' }
+        classpath = main.output
+        destinationDirectory.set(probeClasses)
+        options.encoding = 'UTF-8'
+    }
+    def runProbes = jpx.tasks.register('runVerificationProbes', JavaExec) {
+        dependsOn compileProbes
+        classpath = main.output + jpx.files(probeClasses)
+        mainClass.set('JpxVerification')
+        workingDir jpx.rootProject.projectDir
+        args new File(verification, '.lake/fixtures.tsv').absolutePath
+        jpx.jacoco.applyTo(delegate)
+    }
+    jpx.tasks.register('verificationCoverage', JacocoReport) {
+        dependsOn testTask, runProbes
+        sourceSets main
+        executionData testTask.get(), runProbes.get()
+        reports {
+            html.required.set(true)
+            html.outputLocation.set(jpx.layout.buildDirectory.dir('reports/jacoco/verification/html'))
+            xml.required.set(true)
+            xml.outputLocation.set(jpx.layout.buildDirectory.file('reports/jacoco/verification/coverage.xml'))
+        }
+    }
+}
